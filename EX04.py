@@ -84,106 +84,85 @@ E. CHUC NANG: main()
 
 """
 
-def clean_input_string(text):
-    """
-    Lam sach chuoi dau vao.
-    - Loai bo dau '-' va thay bang khoang trang.
-    - Xoa khoang trang thua hai ben.
-    """
-    if not text:
-        return ""
-    # Thay the dau '-' bang khoang trang
-    cleaned = text.replace('-', ' ')
-    # Xoa khoang trang thua
-    cleaned = cleaned.strip()
-    return cleaned
+patients = []
 
-def normalize_name(name_input):
-    """
-    Chuan hoa ten benh nhan.
-    - Xoa dau '-'.
-    - Viet hoa dau tu (Title Case).
-    """
-    cleaned = clean_input_string(name_input)
-    if not cleaned:
-        return ""
-    return cleaned.title()
+def clean_string(text):
+    """Làm sạch ký tự '-' và khoảng trắng thừa"""
+    return str(text).replace('-', ' ').strip()
 
-def normalize_diagnosis(diag_input):
-    """
-    Chuan hoa chuan doan.
-    - Xoa dau '-'.
-    - Viet hoa dau cau (Capitalize).
-    """
-    cleaned = clean_input_string(diag_input)
-    if not cleaned:
-        return ""
-    return cleaned.capitalize()
+def add_patient():
+    print("\n--- 1. Thêm bệnh nhân ---")
+    ma = input("Nhập mã BN: ").strip()
+    ten = clean_string(input("Nhập tên: "))
+    tuoi = int(input("Nhập tuổi: "))
+    gioi_tinh = clean_string(input("Nhập giới tính: "))
+    chuan_doan = clean_string(input("Nhập chẩn đoán: "))
+    
+    # Lưu dưới dạng dictionary
+    patients.append({
+        "ma": ma,
+        "ten": ten.title(),
+        "tuoi": tuoi,
+        "gt": gioi_tinh.capitalize(),
+        "cd": chuan_doan.capitalize()
+    })
+    print("Đã thêm bệnh nhân thành công!")
 
-def fix_and_save_patient(patient_list):
-    """
-    Xu ly danh sach benh nhan de sua loi chuan hoa.
-    Input: Danh sach benh nhan (List of Lists).
-    Output: None (Cap nhat truc tiep vao danh sach).
-    """
-    print("\n----- BAT DAU SUA LOI CHUAN HOA DU LIEU -----")
-    if not patient_list:
-        print("Du lieu troi rong.")
+def list_patients():
+    print("\n--- 2. Danh sách bệnh nhân ---")
+    if not patients:
+        print("Danh sách trống.")
         return
+    for p in patients:
+        print(f"ID: {p['ma']} | Tên: {p['ten']} | Tuổi: {p['tuoi']} | GT: {p['gt']} | CĐ: {p['cd']}")
 
-    for index, patient in enumerate(patient_list):
-        # patient: [Ma, Ten, Gioi Tinh, Chuan Doan]
-        old_name = patient
-        old_diag = patient
+def search_patient():
+    print("\n--- 3. Tìm kiếm bệnh nhân ---")
+    key = input("Nhập tên hoặc mã để tìm: ").lower()
+    found = False
+    for p in patients:
+        if key in p['ma'].lower() or key in p['ten'].lower():
+            print(f"Tìm thấy: {p['ten']} - CĐ: {p['cd']}")
+            found = True
+    if not found: print("Không tìm thấy kết quả.")
 
-        # Chuan hoa
-        new_name = normalize_name(old_name)
-        new_diag = normalize_diagnosis(old_diag)
+def classify_age():
+    print("\n--- 4. Phân loại nhóm tuổi ---")
+    for p in patients:
+        age = p['tuoi']
+        if age < 18: group = "Trẻ em"
+        elif age <= 60: group = "Người lớn"
+        else: group = "Người cao tuổi"
+        print(f"- {p['ten']} ({age} tuổi): {group}")
 
-        # Cap nhat neu co thay doi
-        if old_name != new_name or old_diag != new_diag:
-            print(f"Da sua loi cho benh nhan {patient}:")
-            print(f"  Ten: '{old_name}' -> '{new_name}'")
-            print(f"  Chan doan: '{old_diag}' -> '{new_diag}'")
-            patient = new_name
-            patient = new_diag
-        else:
-            print(f"Benh nhan {patient} da dung chuan.")
-
-    print("Ket thuc qua trinh sua loi.")
-
-def display_patients(patient_list):
-    """
-    Hien thi danh sach benh nhan.
-    """
-    print("\n----- DANH SACH BENH Nhan (SAU KHI SUA) -----")
-    if not patient_list:
-        print("Khong co du lieu.")
-        return
-
-    for i, p in enumerate(patient_list, 1):
-        print(f"{i}. Ma: {p} | Ten: {p} | GT: {p} | Benh: {p}")
+def normalize_all():
+    print("\n--- 5. Chuẩn hóa toàn bộ dữ liệu ---")
+    for p in patients:
+        p['ten'] = p['ten'].title()
+        p['cd'] = p['cd'].capitalize()
+    print("Dữ liệu đã được chuẩn hóa lại toàn bộ.")
 
 def main():
-    """
-    Ham chinh chuong trinh.
-    """
-    # Du lieu mau co loi (co dau '-', hoa thuong khong dung)
-    patients = [
-        ["BN001", "nguyen-van-a", "nam", "viem-phoi"],
-        ["BN002", "tran--thi-b", "NU", "sot-xuat-huyet"], # Co 2 dau '-'
-        ["BN003", "le van c", "Nam", "dau-da-day"],
-        ["BN004", " pham van d ", "nu", "viem gan b"] # Co khoang trang thua
-    ]
-
-    print("--- DU LIEU CU (CO LOI) ---")
-    display_patients(patients)
-
-    # Chay ham sua loi
-    fix_and_save_patient(patients)
-
-    print("\n--- DU LIEU MOI (DA CHUAN HOA) ---")
-    display_patients(patients)
+    while True:
+        print("\n--- HỆ THỐNG QUẢN LÝ BỆNH ÁN ---")
+        print("1. Thêm bệnh nhân")
+        print("2. Hiển thị danh sách")
+        print("3. Tìm kiếm bệnh nhân")
+        print("4. Phân loại nhóm tuổi")
+        print("5. Chuẩn hóa dữ liệu")
+        print("0. Thoát")
+        
+        choice = input("Chọn chức năng (0-5): ")
+        
+        if choice == '1': add_patient()
+        elif choice == '2': list_patients()
+        elif choice == '3': search_patient()
+        elif choice == '4': classify_age()
+        elif choice == '5': normalize_all()
+        elif choice == '0': 
+            print("Thoát chương trình.")
+            break
+        else: print("Lựa chọn không hợp lệ!")
 
 if __name__ == "__main__":
     main()
